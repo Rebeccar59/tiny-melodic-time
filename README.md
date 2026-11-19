@@ -33,3 +33,10 @@ The trade-off: `TimeMapper` does not understand note values. `bpm` is beats per 
 - **A time that lands exactly on a measure boundary reports the *next* measure's downbeat**, beat 0, phase 0 — not the previous measure's last beat at phase ~1. This is deliberate and matches how step sequencers and DAWs count.
 - **`time_signature`'s numerator must equal `beats_per_measure`.** A mismatch raises `ValueError`, because it almost always means the caller expected the library to derive beat count from the time signature, which it does not do.
 - **Negative seconds raise.** A clock that has not started has no musical position.
+
+## Performance
+
+The window keeps a bounded buffer, so `push` is constant time and memory does not
+grow with the length of the stream. `peak` and `trough` are linear in the window
+size, which is the trade that keeps `push` cheap.
+
